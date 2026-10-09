@@ -39,7 +39,7 @@ function Admin() {
 
   async function setStatus(table: "organ_listings" | "financial_requests", id: string, status: Status) {
     const { error } = await supabase.from(table).update({ status }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`Marked ${status}`);
     qc.invalidateQueries({ queryKey: ["admin-queue"] });
   }

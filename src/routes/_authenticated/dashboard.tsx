@@ -44,17 +44,17 @@ function Dashboard() {
     const fd = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setSaving(true);
     const { error } = await supabase.from("profiles").update({
-      full_name: fd.full_name.trim().slice(0, 100), phone: fd.phone.trim().slice(0, 20),
-      city: fd.city.trim().slice(0, 80), blood_group: fd.blood_group || null, updated_at: new Date().toISOString(),
+      full_name: (fd["full_name"] ?? "").trim().slice(0, 100), phone: (fd["phone"] ?? "").trim().slice(0, 20),
+      city: (fd["city"] ?? "").trim().slice(0, 80), blood_group: fd["blood_group"] || null, updated_at: new Date().toISOString(),
     }).eq("id", data.id);
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Profile saved");
   }
 
   async function remove(table: "organ_listings" | "financial_requests", id: string) {
     const { error } = await supabase.from(table).delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["my-dashboard"] });
   }
 

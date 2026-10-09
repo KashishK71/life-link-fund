@@ -38,12 +38,12 @@ function FinancialForm() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const p = schema.safeParse(Object.fromEntries(new FormData(e.currentTarget)));
-    if (!p.success) return toast.error(p.error.issues[0].message);
+    if (!p.success) { toast.error(p.error.issues[0]?.message ?? "Invalid input"); return; }
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("financial_requests").insert({ ...p.data, user_id: u.user!.id });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Submitted — our team will verify and publish it.");
     navigate({ to: "/dashboard" });
   }

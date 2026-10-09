@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BLOOD_GROUPS, ORGANS, URGENCY } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/organ-new")({
-  validateSearch: (s: Record<string, unknown>) => ({ kind: s.kind === "donate" ? ("donate" as const) : ("request" as const) }),
+  validateSearch: (s: Record<string, unknown>) => ({ kind: s["kind"] === "donate" ? ("donate" as const) : ("request" as const) }),
   head: () => ({
     meta: [
       { title: "Organ pledge or request — Livora" },
@@ -40,13 +40,13 @@ function OrganForm() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    const p = schema.safeParse({ ...fd, urgency: fd.urgency ?? "normal", hospital: fd.hospital || undefined, details: fd.details || undefined });
-    if (!p.success) return toast.error(p.error.issues[0].message);
+    const p = schema.safeParse({ ...fd, urgency: fd["urgency"] ?? "normal", hospital: fd["hospital"] || undefined, details: fd["details"] || undefined });
+    if (!p.success) { toast.error(p.error.issues[0]?.message ?? "Invalid input"); return; }
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
-    const { error } = await supabase.from("organ_listings").insert({ ...p.data, kind, user_id: u.user!.id });
+    const { error } = await supabase.from("organ_listings").insert({ ...p.data, hospital: p.data.hospital ?? null, details: p.data.details ?? null, kind, user_id: u.user!.id });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Submitted — our team will review it shortly.");
     navigate({ to: "/dashboard" });
   }
