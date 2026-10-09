@@ -10,33 +10,133 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as FinancialHelpRouteImport } from './routes/financial-help'
+import { Route as OrgansRouteImport } from './routes/organs'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedFinancialNewRouteImport } from './routes/_authenticated/financial-new'
+import { Route as AuthenticatedOrganNewRouteImport } from './routes/_authenticated/organ-new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinancialHelpRoute = FinancialHelpRouteImport.update({
+  id: '/financial-help',
+  path: '/financial-help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrgansRoute = OrgansRouteImport.update({
+  id: '/organs',
+  path: '/organs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFinancialNewRoute =
+  AuthenticatedFinancialNewRouteImport.update({
+    id: '/financial-new',
+    path: '/financial-new',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOrganNewRoute = AuthenticatedOrganNewRouteImport.update({
+  id: '/organ-new',
+  path: '/organ-new',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/financial-help': typeof FinancialHelpRoute
+  '/organs': typeof OrgansRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/financial-new': typeof AuthenticatedFinancialNewRoute
+  '/organ-new': typeof AuthenticatedOrganNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/financial-help': typeof FinancialHelpRoute
+  '/organs': typeof OrgansRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/financial-new': typeof AuthenticatedFinancialNewRoute
+  '/organ-new': typeof AuthenticatedOrganNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/financial-help': typeof FinancialHelpRoute
+  '/organs': typeof OrgansRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/financial-new': typeof AuthenticatedFinancialNewRoute
+  '/_authenticated/organ-new': typeof AuthenticatedOrganNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/financial-help'
+    | '/organs'
+    | '/admin'
+    | '/dashboard'
+    | '/financial-new'
+    | '/organ-new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/financial-help'
+    | '/organs'
+    | '/admin'
+    | '/dashboard'
+    | '/financial-new'
+    | '/organ-new'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/financial-help'
+    | '/organs'
+    | '/_authenticated/admin'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/financial-new'
+    | '/_authenticated/organ-new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  FinancialHelpRoute: typeof FinancialHelpRoute
+  OrgansRoute: typeof OrgansRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +148,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financial-help': {
+      id: '/financial-help'
+      path: '/financial-help'
+      fullPath: '/financial-help'
+      preLoaderRoute: typeof FinancialHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organs': {
+      id: '/organs'
+      path: '/organs'
+      fullPath: '/organs'
+      preLoaderRoute: typeof OrgansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financial-new': {
+      id: '/_authenticated/financial-new'
+      path: '/financial-new'
+      fullPath: '/financial-new'
+      preLoaderRoute: typeof AuthenticatedFinancialNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/organ-new': {
+      id: '/_authenticated/organ-new'
+      path: '/organ-new'
+      fullPath: '/organ-new'
+      preLoaderRoute: typeof AuthenticatedOrganNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedFinancialNewRoute: typeof AuthenticatedFinancialNewRoute
+  AuthenticatedOrganNewRoute: typeof AuthenticatedOrganNewRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedFinancialNewRoute: AuthenticatedFinancialNewRoute,
+  AuthenticatedOrganNewRoute: AuthenticatedOrganNewRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  FinancialHelpRoute: FinancialHelpRoute,
+  OrgansRoute: OrgansRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
