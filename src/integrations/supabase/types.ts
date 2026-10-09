@@ -14,16 +14,155 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      financial_requests: {
+        Row: {
+          amount_needed: number
+          category: string
+          city: string
+          created_at: string
+          hospital: string | null
+          id: string
+          patient_name: string
+          status: Database["public"]["Enums"]["request_status"]
+          story: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          amount_needed: number
+          category: string
+          city: string
+          created_at?: string
+          hospital?: string | null
+          id?: string
+          patient_name: string
+          status?: Database["public"]["Enums"]["request_status"]
+          story: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          amount_needed?: number
+          category?: string
+          city?: string
+          created_at?: string
+          hospital?: string | null
+          id?: string
+          patient_name?: string
+          status?: Database["public"]["Enums"]["request_status"]
+          story?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      organ_listings: {
+        Row: {
+          blood_group: string
+          city: string
+          created_at: string
+          details: string | null
+          hospital: string | null
+          id: string
+          kind: Database["public"]["Enums"]["organ_listing_kind"]
+          organ: string
+          status: Database["public"]["Enums"]["request_status"]
+          urgency: string
+          user_id: string
+        }
+        Insert: {
+          blood_group: string
+          city: string
+          created_at?: string
+          details?: string | null
+          hospital?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["organ_listing_kind"]
+          organ: string
+          status?: Database["public"]["Enums"]["request_status"]
+          urgency?: string
+          user_id?: string
+        }
+        Update: {
+          blood_group?: string
+          city?: string
+          created_at?: string
+          details?: string | null
+          hospital?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["organ_listing_kind"]
+          organ?: string
+          status?: Database["public"]["Enums"]["request_status"]
+          urgency?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          blood_group: string | null
+          city: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          blood_group?: string | null
+          city?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          blood_group?: string | null
+          city?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      organ_listing_kind: "donate" | "request"
+      request_status: "pending" | "approved" | "rejected" | "fulfilled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +289,10 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      organ_listing_kind: ["donate", "request"],
+      request_status: ["pending", "approved", "rejected", "fulfilled"],
+    },
   },
 } as const
