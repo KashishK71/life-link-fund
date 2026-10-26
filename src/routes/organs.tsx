@@ -1,9 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { MapPin, Building2 } from "lucide-react";
+import { MapPin, Building2, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
+import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { ORGANS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -23,10 +25,13 @@ export const Route = createFileRoute("/organs")({
 function OrgansPage() {
   const [kind, setKind] = useState<"request" | "donate">("request");
   const [organ, setOrgan] = useState("");
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [starting, setStarting] = useState<string | null>(null);
   const { data = [], isLoading } = useQuery({
     queryKey: ["public-organs", kind, organ],
     queryFn: async () => {
-      let q = supabase.from("organ_listings").select("id, kind, organ, blood_group, city, hospital, urgency, details, status, created_at")
+      let q = supabase.from("organ_listings").select("id, user_id, kind, organ, blood_group, city, hospital, urgency, details, status, created_at")
         .in("status", ["approved", "fulfilled"]).eq("kind", kind).order("created_at", { ascending: false });
       if (organ) q = q.eq("organ", organ);
       const { data, error } = await q;
@@ -35,13 +40,31 @@ function OrgansPage() {
     },
   });
 
+  async function startChat(listingId: string, ownerId: string) {
+    if (!user) { navigate({ to: "/auth" }); return; }
+    setStarting(listingId);
+    const { data: existing } = await supabase
+      .from("conversations").select("id")
+      .eq("listing_id", listingId).eq("requester_id", user.id).maybeSingle();
+    let cid = existing?.id;
+    if (!cid) {
+      const { data, error } = await supabase
+        .from("conversations").insert({ listing_id: listingId, owner_id: ownerId, requester_id: user.id })
+        .select("id").single();
+      if (error) { setStarting(null); toast.error(error.message); return; }
+      cid = data.id;
+    }
+    setStarting(null);
+    navigate({ to: "/messages", search: { c: cid } });
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Organ donation</p>
           <h1 className="mt-2 text-3xl font-bold md:text-4xl">Donors & organ requests</h1>
-          <p className="mt-2 max-w-xl text-muted-foreground">All listings are verified by our team. Contact happens only through the hospital coordinator.</p>
+          <p className="mt-2 max-w-xl text-muted-foreground">All listings are verified by our team. Message a donor or patient directly to coordinate — medical decisions stay with licensed hospitals.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild><Link to="/organ-new" search={{ kind: "donate" }}>Pledge to donate</Link></Button>
@@ -80,6 +103,18 @@ function OrgansPage() {
               <p className="flex items-center gap-2"><MapPin className="h-4 w-4" />{l.city}</p>
               {l.hospital && <p className="flex items-center gap-2"><Building2 className="h-4 w-4" />{l.hospital}</p>}
             </div>
+            {(!user || user.id !== l.user_id) && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-4 w-full"
+                disabled={starting === l.id}
+                onClick={() => startChat(l.id, l.user_id)}
+              >
+                <MessageCircle className="mr-2 h-4 w-4" />
+                {starting === l.id ? "Opening…" : user ? "Message" : "Sign in to message"}
+              </Button>
+            )}
           </article>
         ))}
       </div>
