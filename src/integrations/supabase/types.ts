@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      conversations: {
+        Row: {
+          created_at: string
+          id: string
+          listing_id: string
+          owner_id: string
+          requester_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          listing_id: string
+          owner_id: string
+          requester_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          listing_id?: string
+          owner_id?: string
+          requester_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "organ_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       financial_requests: {
         Row: {
           amount_needed: number
@@ -55,6 +87,38 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       organ_listings: {
         Row: {
