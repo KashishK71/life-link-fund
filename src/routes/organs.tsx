@@ -1,9 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { MapPin, Building2 } from "lucide-react";
+import { MapPin, Building2, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
+import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { ORGANS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -23,10 +25,13 @@ export const Route = createFileRoute("/organs")({
 function OrgansPage() {
   const [kind, setKind] = useState<"request" | "donate">("request");
   const [organ, setOrgan] = useState("");
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [starting, setStarting] = useState<string | null>(null);
   const { data = [], isLoading } = useQuery({
     queryKey: ["public-organs", kind, organ],
     queryFn: async () => {
-      let q = supabase.from("organ_listings").select("id, kind, organ, blood_group, city, hospital, urgency, details, status, created_at")
+      let q = supabase.from("organ_listings").select("id, user_id, kind, organ, blood_group, city, hospital, urgency, details, status, created_at")
         .in("status", ["approved", "fulfilled"]).eq("kind", kind).order("created_at", { ascending: false });
       if (organ) q = q.eq("organ", organ);
       const { data, error } = await q;
@@ -34,6 +39,24 @@ function OrgansPage() {
       return data;
     },
   });
+
+  async function startChat(listingId: string, ownerId: string) {
+    if (!user) { navigate({ to: "/auth" }); return; }
+    setStarting(listingId);
+    const { data: existing } = await supabase
+      .from("conversations").select("id")
+      .eq("listing_id", listingId).eq("requester_id", user.id).maybeSingle();
+    let cid = existing?.id;
+    if (!cid) {
+      const { data, error } = await supabase
+        .from("conversations").insert({ listing_id: listingId, owner_id: ownerId, requester_id: user.id })
+        .select("id").single();
+      if (error) { setStarting(null); toast.error(error.message); return; }
+      cid = data.id;
+    }
+    setStarting(null);
+    navigate({ to: "/messages", search: { c: cid } });
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14">
