@@ -64,7 +64,7 @@ function OrgansPage() {
         <div>
           <p className="eyebrow">Organ donation</p>
           <h1 className="mt-2 text-3xl font-bold md:text-4xl">Donors & organ requests</h1>
-          <p className="mt-2 max-w-xl text-muted-foreground">All listings are verified by our team. Contact happens only through the hospital coordinator.</p>
+          <p className="mt-2 max-w-xl text-muted-foreground">All listings are verified by our team. Message a donor or patient directly to coordinate — medical decisions stay with licensed hospitals.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild><Link to="/organ-new" search={{ kind: "donate" }}>Pledge to donate</Link></Button>
@@ -103,6 +103,18 @@ function OrgansPage() {
               <p className="flex items-center gap-2"><MapPin className="h-4 w-4" />{l.city}</p>
               {l.hospital && <p className="flex items-center gap-2"><Building2 className="h-4 w-4" />{l.hospital}</p>}
             </div>
+            {(!user || user.id !== l.user_id) && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-4 w-full"
+                disabled={starting === l.id}
+                onClick={() => startChat(l.id, l.user_id)}
+              >
+                <MessageCircle className="mr-2 h-4 w-4" />
+                {starting === l.id ? "Opening…" : user ? "Message" : "Sign in to message"}
+              </Button>
+            )}
           </article>
         ))}
       </div>
