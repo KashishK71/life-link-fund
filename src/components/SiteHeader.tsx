@@ -32,7 +32,7 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-6 md:flex">
           <Link to="/organs" className={link} activeProps={active}>Organ donation</Link>
           <Link to="/financial-help" className={link} activeProps={active}>Financial help</Link>
-          {user && <Link to="/messages" search={{}} className={link} activeProps={active}>Messages</Link>}
+          {user && <Link to="/messages" search={{ c: undefined }} className={link} activeProps={active}>Messages</Link>}
           {user && <Link to="/dashboard" className={link} activeProps={active}>Dashboard</Link>}
           {isAdmin && <Link to="/admin" className={link} activeProps={active}>Admin</Link>}
         </nav>
@@ -50,7 +50,7 @@ export function SiteHeader() {
       <nav className="flex gap-5 overflow-x-auto border-t px-4 py-2 md:hidden">
         <Link to="/organs" className={link} activeProps={active}>Organs</Link>
         <Link to="/financial-help" className={link} activeProps={active}>Financial help</Link>
-        {user && <Link to="/messages" search={{}} className={link} activeProps={active}>Messages</Link>}
+        {user && <Link to="/messages" search={{ c: undefined }} className={link} activeProps={active}>Messages</Link>}
         {user && <Link to="/dashboard" className={link} activeProps={active}>Dashboard</Link>}
         {isAdmin && <Link to="/admin" className={link} activeProps={active}>Admin</Link>}
       </nav>
