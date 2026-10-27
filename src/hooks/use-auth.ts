@@ -21,7 +21,8 @@ export function useAuth() {
     queryKey: ["is-admin", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data } = await supabase.rpc("has_role", { _user_id: userId!, _role: "admin" });
+      if (!userId) return false;
+      const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
       return !!data;
     },
   });

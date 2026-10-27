@@ -72,7 +72,7 @@ function MessagesPage() {
       <p className="eyebrow">Messages</p>
       <h1 className="mt-2 text-3xl font-bold">Your conversations</h1>
       <p className="mt-2 max-w-xl text-muted-foreground">
-        Private chats between donors and patients. Share details here — never pay or accept money for an organ.
+        Support conversations only. Livora cannot assess compatibility. Matching and medical decisions belong to licensed hospitals. Do not share sensitive documents here or pay for an organ.
       </p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[320px_1fr]">
