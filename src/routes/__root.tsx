@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { LanguageProvider } from "@/lib/language";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 
 function NotFoundComponent() {
@@ -82,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Livora — Organ donation & medical financial help" },
-      { name: "description", content: "Donate organs, request organs, or ask for financial help for treatment — reviewed and safe." },
+      { name: "description", content: "Organ awareness, donation pledges and medical support through Livora." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -129,11 +130,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SiteHeader />
+      <LanguageProvider><SiteHeader />
       <main className="min-h-[60vh]">
         <Outlet />
       </main>
-      <SiteFooter />
+      <SiteFooter /></LanguageProvider>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );

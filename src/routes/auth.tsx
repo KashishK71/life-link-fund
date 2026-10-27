@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useLanguage } from "@/lib/language";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ const schema = z.object({
 });
 
 function AuthPage() {
+  const { t } = useLanguage();
   const { mode } = Route.useSearch();
   const [signup, setSignup] = useState(mode === "signup");
   const [busy, setBusy] = useState(false);
@@ -70,26 +72,26 @@ function AuthPage() {
         <div className="rounded-2xl border bg-card p-8 shadow-soft">
           {sent ? (
             <div className="text-center">
-              <h1 className="text-2xl font-bold">Check your email</h1>
+              <h1 className="text-2xl font-bold">{t("Check your email")}</h1>
               <p className="mt-2 text-sm text-muted-foreground">We sent you a confirmation link. Open it to activate your account.</p>
             </div>
           ) : (
             <>
-              <h1 className="text-2xl font-bold">{signup ? "Create your account" : "Welcome back"}</h1>
+              <h1 className="text-2xl font-bold">{signup ? t("Create your account") : t("Welcome back")}</h1>
               <p className="mt-1 text-sm text-muted-foreground">{signup ? "Join a verified community of donors and supporters." : "Sign in to manage your requests."}</p>
-              <Button variant="outline" className="mt-6 w-full" onClick={google}>Continue with Google</Button>
+              <Button variant="outline" className="mt-6 w-full" onClick={google}>{t("Continue with Google")}</Button>
               <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
               <form onSubmit={onSubmit} className="space-y-4">
                 {signup && (
-                  <div className="space-y-1.5"><Label htmlFor="fullName">Full name</Label><Input id="fullName" name="fullName" required /></div>
+                  <div className="space-y-1.5"><Label htmlFor="fullName">{t("Full name")}</Label><Input id="fullName" name="fullName" required /></div>
                 )}
-                <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" required /></div>
-                <div className="space-y-1.5"><Label htmlFor="password">Password</Label><Input id="password" name="password" type="password" required /></div>
-                <Button type="submit" className="w-full" disabled={busy}>{busy ? "Please wait…" : signup ? "Create account" : "Sign in"}</Button>
+                <div className="space-y-1.5"><Label htmlFor="email">{t("Email")}</Label><Input id="email" name="email" type="email" required /></div>
+                <div className="space-y-1.5"><Label htmlFor="password">{t("Password")}</Label><Input id="password" name="password" type="password" required /></div>
+                <Button type="submit" className="w-full" disabled={busy}>{busy ? t("Please wait…") : signup ? t("Create account") : t("Sign in")}</Button>
               </form>
               <p className="mt-6 text-center text-sm text-muted-foreground">
-                {signup ? "Already have an account?" : "New to Livora?"}{" "}
-                <button className="font-semibold text-primary" onClick={() => setSignup(!signup)}>{signup ? "Sign in" : "Create one"}</button>
+                {signup ? t("Already have an account?") : t("New to Livora?")}{" "}
+                <button className="font-semibold text-primary" onClick={() => setSignup(!signup)}>{signup ? t("Sign in") : t("Create one")}</button>
               </p>
             </>
           )}

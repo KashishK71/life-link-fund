@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
+import { useLanguage } from "@/lib/language";
+
 export function SiteHeader() {
+  const { t, language, setLanguage } = useLanguage();
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -29,29 +32,31 @@ export function SiteHeader() {
           </span>
           Livora
         </Link>
-        <nav className="hidden items-center gap-6 md:flex">
-          <Link to="/organs" className={link} activeProps={active}>Organ donation</Link>
-          <Link to="/financial-help" className={link} activeProps={active}>Financial help</Link>
-          {user && <Link to="/messages" search={{ c: undefined }} className={link} activeProps={active}>Messages</Link>}
-          {user && <Link to="/dashboard" className={link} activeProps={active}>Dashboard</Link>}
+        <nav className="hidden items-center gap-4 lg:flex">
+          <Link to="/contact" className={link}>{t("Help")}</Link>
+          <Link to="/organs" className={link} activeProps={active}>{t("Organ donation")}</Link>
+          <Link to="/financial-help" className={link} activeProps={active}>{t("Financial help")}</Link>
+          {user && <Link to="/messages" search={{ c: undefined }} className={link} activeProps={active}>{t("Messages")}</Link>}
+          {user && <Link to="/dashboard" className={link} activeProps={active}>{t("Dashboard")}</Link>}
           {isAdmin && <Link to="/admin" className={link} activeProps={active}>Admin</Link>}
         </nav>
         <div className="flex items-center gap-2">
+          <select aria-label="Language" value={language} onChange={e=>setLanguage(e.target.value)} className="field max-w-24"><option value="en">English</option><option value="hi">हिन्दी</option></select>
           {user ? (
-            <Button variant="outline" size="sm" onClick={signOut}>Sign out</Button>
+            <Button variant="outline" size="sm" onClick={signOut}>{t("Sign out")}</Button>
           ) : (
             <>
-              <Button variant="ghost" size="sm" asChild><Link to="/auth">Sign in</Link></Button>
-              <Button size="sm" asChild><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
+              <Button variant="ghost" size="sm" asChild><Link to="/auth">{t("Sign in")}</Link></Button>
+              <Button size="sm" asChild><Link to="/auth" search={{ mode: "signup" }}>{t("Get started")}</Link></Button>
             </>
           )}
         </div>
       </div>
-      <nav className="flex gap-5 overflow-x-auto border-t px-4 py-2 md:hidden">
+      <nav className="flex gap-5 overflow-x-auto border-t px-4 py-2 lg:hidden">
         <Link to="/organs" className={link} activeProps={active}>Organs</Link>
-        <Link to="/financial-help" className={link} activeProps={active}>Financial help</Link>
-        {user && <Link to="/messages" search={{ c: undefined }} className={link} activeProps={active}>Messages</Link>}
-        {user && <Link to="/dashboard" className={link} activeProps={active}>Dashboard</Link>}
+        <Link to="/financial-help" className={link} activeProps={active}>{t("Financial help")}</Link>
+        {user && <Link to="/messages" search={{ c: undefined }} className={link} activeProps={active}>{t("Messages")}</Link>}
+        {user && <Link to="/dashboard" className={link} activeProps={active}>{t("Dashboard")}</Link>}
         {isAdmin && <Link to="/admin" className={link} activeProps={active}>Admin</Link>}
       </nav>
     </header>
@@ -64,11 +69,11 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
         <div>
           <p className="font-display text-lg font-bold">Livora</p>
-          <p className="mt-2 text-sm opacity-70">Connecting donors, patients and supporters — safely and free of charge.</p>
+          <p className="mt-2 text-sm opacity-70">Awareness, pledges and support for patients, caregivers and donors.</p>
         </div>
         <p className="text-sm opacity-70">Every request is reviewed by our team before it goes public. Medical decisions always stay with licensed hospitals.</p>
         <p className="text-sm opacity-70">Buying or selling organs is illegal and never allowed. In an emergency, call 112 first.</p>
       </div>
-    </footer>
+    <nav aria-label="Information" className="mx-auto flex max-w-6xl flex-wrap gap-6 px-4 pb-8 text-sm">{(["about","contact","privacy","terms","faq"] as const).map(page=><Link key={page} to={`/${page}`} className="min-h-11 capitalize underline">{page === "privacy" ? "Privacy policy" : page}</Link>)}</nav></footer>
   );
 }
