@@ -49,42 +49,60 @@ export type Database = {
       financial_requests: {
         Row: {
           amount_needed: number
+          amount_raised: number
           category: string
           city: string
           created_at: string
           hospital: string | null
           id: string
+          money_use: string
           patient_name: string
+          state: string
           status: Database["public"]["Enums"]["request_status"]
           story: string
           title: string
+          updated_at: string
+          urgency: string
           user_id: string
+          verified_at: string | null
         }
         Insert: {
           amount_needed: number
+          amount_raised?: number
           category: string
           city: string
           created_at?: string
           hospital?: string | null
           id?: string
+          money_use?: string
           patient_name: string
+          state?: string
           status?: Database["public"]["Enums"]["request_status"]
           story: string
           title: string
+          updated_at?: string
+          urgency?: string
           user_id?: string
+          verified_at?: string | null
         }
         Update: {
           amount_needed?: number
+          amount_raised?: number
           category?: string
           city?: string
           created_at?: string
           hospital?: string | null
           id?: string
+          money_use?: string
           patient_name?: string
+          state?: string
           status?: Database["public"]["Enums"]["request_status"]
           story?: string
           title?: string
+          updated_at?: string
+          urgency?: string
           user_id?: string
+          verified_at?: string | null
         }
         Relationships: []
       }
@@ -120,6 +138,33 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       organ_listings: {
         Row: {
           blood_group: string
@@ -130,9 +175,12 @@ export type Database = {
           id: string
           kind: Database["public"]["Enums"]["organ_listing_kind"]
           organ: string
+          state: string
           status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
           urgency: string
           user_id: string
+          verified_at: string | null
         }
         Insert: {
           blood_group: string
@@ -143,9 +191,12 @@ export type Database = {
           id?: string
           kind: Database["public"]["Enums"]["organ_listing_kind"]
           organ: string
+          state?: string
           status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
           urgency?: string
           user_id?: string
+          verified_at?: string | null
         }
         Update: {
           blood_group?: string
@@ -156,9 +207,33 @@ export type Database = {
           id?: string
           kind?: Database["public"]["Enums"]["organ_listing_kind"]
           organ?: string
+          state?: string
           status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
           urgency?: string
           user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
+      partner_hospitals: {
+        Row: {
+          active: boolean
+          city: string
+          id: string
+          name: string
+        }
+        Insert: {
+          active?: boolean
+          city: string
+          id?: string
+          name: string
+        }
+        Update: {
+          active?: boolean
+          city?: string
+          id?: string
+          name?: string
         }
         Relationships: []
       }
@@ -192,6 +267,131 @@ export type Database = {
         }
         Relationships: []
       }
+      request_documents: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          path: string
+          request_id: string
+          request_type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          path: string
+          request_id: string
+          request_type: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          path?: string
+          request_id?: string
+          request_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      request_reports: {
+        Row: {
+          created_at: string
+          details: string
+          id: string
+          reason: string
+          request_id: string
+          request_type: string
+          resolved: boolean
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          details?: string
+          id?: string
+          reason: string
+          request_id: string
+          request_type: string
+          resolved?: boolean
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string
+          id?: string
+          reason?: string
+          request_id?: string
+          request_type?: string
+          resolved?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
+      request_reviews: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          owner_id: string
+          reason: string
+          request_id: string
+          request_type: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          owner_id: string
+          reason?: string
+          request_id: string
+          request_type: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          reason?: string
+          request_id?: string
+          request_type?: string
+        }
+        Relationships: []
+      }
+      request_updates: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          request_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          request_id: string
+          user_id?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          request_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_updates_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "financial_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -221,6 +421,11 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      livora_counts: { Args: never; Returns: Json }
+      review_request: {
+        Args: { _action: string; _id: string; _reason?: string; _type: string }
+        Returns: undefined
       }
     }
     Enums: {
