@@ -24,6 +24,8 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedFinancialNewRouteImport } from './routes/_authenticated/financial-new'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedOrganNewRouteImport } from './routes/_authenticated/organ-new'
+import { Route as FinancialHelpIdRouteImport } from './routes/financial-help_.$id'
+import { Route as OrgansIdRouteImport } from './routes/organs_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -100,6 +102,16 @@ const AuthenticatedOrganNewRoute = AuthenticatedOrganNewRouteImport.update({
   path: '/organ-new',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const FinancialHelpIdRoute = FinancialHelpIdRouteImport.update({
+  id: '/financial-help_/$id',
+  path: '/financial-help/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrgansIdRoute = OrgansIdRouteImport.update({
+  id: '/organs_/$id',
+  path: '/organs/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -116,6 +128,8 @@ export interface FileRoutesByFullPath {
   '/financial-new': typeof AuthenticatedFinancialNewRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/organ-new': typeof AuthenticatedOrganNewRoute
+  '/financial-help/$id': typeof FinancialHelpIdRoute
+  '/organs/$id': typeof OrgansIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -132,6 +146,8 @@ export interface FileRoutesByTo {
   '/financial-new': typeof AuthenticatedFinancialNewRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/organ-new': typeof AuthenticatedOrganNewRoute
+  '/financial-help/$id': typeof FinancialHelpIdRoute
+  '/organs/$id': typeof OrgansIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -150,6 +166,8 @@ export interface FileRoutesById {
   '/_authenticated/financial-new': typeof AuthenticatedFinancialNewRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/organ-new': typeof AuthenticatedOrganNewRoute
+  '/financial-help_/$id': typeof FinancialHelpIdRoute
+  '/organs_/$id': typeof OrgansIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -168,6 +186,8 @@ export interface FileRouteTypes {
     | '/financial-new'
     | '/messages'
     | '/organ-new'
+    | '/financial-help/$id'
+    | '/organs/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -184,6 +204,8 @@ export interface FileRouteTypes {
     | '/financial-new'
     | '/messages'
     | '/organ-new'
+    | '/financial-help/$id'
+    | '/organs/$id'
   id:
     | '__root__'
     | '/'
@@ -201,6 +223,8 @@ export interface FileRouteTypes {
     | '/_authenticated/financial-new'
     | '/_authenticated/messages'
     | '/_authenticated/organ-new'
+    | '/financial-help_/$id'
+    | '/organs_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -214,6 +238,8 @@ export interface RootRouteChildren {
   OrgansRoute: typeof OrgansRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  FinancialHelpIdRoute: typeof FinancialHelpIdRoute
+  OrgansIdRoute: typeof OrgansIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -323,6 +349,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOrganNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/financial-help_/$id': {
+      id: '/financial-help_/$id'
+      path: '/financial-help/$id'
+      fullPath: '/financial-help/$id'
+      preLoaderRoute: typeof FinancialHelpIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organs_/$id': {
+      id: '/organs_/$id'
+      path: '/organs/$id'
+      fullPath: '/organs/$id'
+      preLoaderRoute: typeof OrgansIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -356,6 +396,8 @@ const rootRouteChildren: RootRouteChildren = {
   OrgansRoute: OrgansRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  FinancialHelpIdRoute: FinancialHelpIdRoute,
+  OrgansIdRoute: OrgansIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

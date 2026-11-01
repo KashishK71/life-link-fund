@@ -7,11 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusBadge } from "@/components/StatusBadge";
 import { supabase } from "@/integrations/supabase/client";
+import {OwnerRequestTools,Notifications} from "@/components/OwnerRequestTools";
+import {RequestUpdates} from "@/components/RequestTools";
 import { BLOOD_GROUPS, inr } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Your dashboard — Livora" },
       { name: "description", content: "Manage your profile, pledges and requests." },
       { property: "og:title", content: "Your dashboard — Livora" },
@@ -27,13 +31,14 @@ function Dashboard() {
     queryKey: ["my-dashboard"],
     queryFn: async () => {
       const { data: u } = await supabase.auth.getUser();
-      const id = u.user!.id;
+      if (!u.user) throw new Error("Please sign in again");
+      const id = u.user.id;
       const [p, o, f] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
         supabase.from("organ_listings").select("*").eq("user_id", id).order("created_at", { ascending: false }),
         supabase.from("financial_requests").select("*").eq("user_id", id).order("created_at", { ascending: false }),
       ]);
-      return { id, email: u.user!.email, profile: p.data, organs: o.data ?? [], financial: f.data ?? [] };
+      return { id, email: u.user.email, profile: p.data, organs: o.data ?? [], financial: f.data ?? [] };
     },
   });
   const [saving, setSaving] = useState(false);
@@ -67,10 +72,12 @@ function Dashboard() {
       <h1 className="mt-2 text-3xl font-bold">Hello{pr?.full_name ? `, ${pr.full_name}` : ""}</h1>
       <div className="mt-6 flex flex-wrap gap-3">
         <Button asChild><Link to="/organ-new" search={{ kind: "donate" }}>Pledge to donate</Link></Button>
-        <Button variant="outline" asChild><Link to="/organ-new" search={{ kind: "request" }}>Request an organ</Link></Button>
+        <Button variant="outline" asChild><Link to="/organ-new" search={{ kind: "request" }}>Request support</Link></Button>
         <Button variant="outline" asChild><Link to="/financial-new">Ask for financial help</Link></Button>
       </div>
 
+      <p className="mt-5 text-sm text-muted-foreground">Pending: awaiting review or more information. Approved: publicly visible. Rejected: hidden, with a reason below. Fulfilled: closed and hidden. <Link to="/contact" className="underline">Get help if you are waiting</Link>.</p>
+      <Notifications/>
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_2fr]">
         <form key={pr?.updated_at} onSubmit={saveProfile} className="h-fit space-y-4 rounded-2xl border bg-card p-6 shadow-soft">
           <h2 className="text-lg font-semibold">Your profile</h2>
@@ -91,13 +98,14 @@ function Dashboard() {
             <div className="mt-3 divide-y rounded-2xl border bg-card">
               {data.organs.length === 0 && <p className="p-6 text-sm text-muted-foreground">Nothing yet.</p>}
               {data.organs.map((o) => (
-                <div key={o.id} className="flex items-center justify-between gap-4 p-4">
+                <div key={o.id} className="p-4"><div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <p className="font-medium">{o.kind === "donate" ? "Pledge" : "Request"} · {o.organ} · {o.blood_group}</p>
                     <p className="text-xs text-muted-foreground">{o.city} · {new Date(o.created_at).toLocaleDateString()}</p>
                   </div>
                   <div className="flex items-center gap-3"><StatusBadge value={o.status} />
-                    <Button variant="ghost" size="sm" onClick={() => remove("organ_listings", o.id)}>Withdraw</Button></div>
+                    <Button variant="ghost" size="sm" onClick={() => remove("organ_listings", o.id)}>Withdraw</Button></div></div>
+                  <OwnerRequestTools id={o.id} type="organ" userId={data.id}/>
                 </div>
               ))}
             </div>
@@ -107,13 +115,14 @@ function Dashboard() {
             <div className="mt-3 divide-y rounded-2xl border bg-card">
               {data.financial.length === 0 && <p className="p-6 text-sm text-muted-foreground">Nothing yet.</p>}
               {data.financial.map((f) => (
-                <div key={f.id} className="flex items-center justify-between gap-4 p-4">
+                <div key={f.id} className="p-4"><div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <p className="font-medium">{f.title}</p>
                     <p className="text-xs text-muted-foreground">{inr(Number(f.amount_needed))} · {f.category}</p>
                   </div>
                   <div className="flex items-center gap-3"><StatusBadge value={f.status} />
-                    <Button variant="ghost" size="sm" onClick={() => remove("financial_requests", f.id)}>Withdraw</Button></div>
+                    <Button variant="ghost" size="sm" onClick={() => remove("financial_requests", f.id)}>Withdraw</Button></div></div>
+                  <OwnerRequestTools id={f.id} type="financial" userId={data.id}/><RequestUpdates id={f.id} owner/>
                 </div>
               ))}
             </div>

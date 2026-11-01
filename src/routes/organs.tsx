@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/organs")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Organ donors & requests — Livora" },
       { name: "description", content: "Browse verified organ donor pledges and organ requests from patients and hospitals." },
       { property: "og:title", content: "Organ donors & requests — Livora" },

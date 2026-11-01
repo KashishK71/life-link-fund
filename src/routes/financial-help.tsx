@@ -13,6 +13,8 @@ import { inr } from "@/lib/constants";
 export const Route = createFileRoute("/financial-help")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Medical financial help — Livora" },
       { name: "description", content: "Verified requests from patients who need financial support for surgery, transplants and treatment." },
       { property: "og:title", content: "Medical financial help — Livora" },
