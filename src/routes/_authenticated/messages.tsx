@@ -27,6 +27,8 @@ export const Route = createFileRoute("/_authenticated/messages")({
   validateSearch: (s: Record<string, unknown>) => ({ c: typeof s["c"] === "string" ? (s["c"] as string) : undefined }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Messages — Livora" },
       { name: "description", content: "Private conversations between donors and patients." },
       { property: "og:title", content: "Messages — Livora" },

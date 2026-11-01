@@ -16,6 +16,8 @@ export const Route = createFileRoute("/_authenticated/organ-new")({
   validateSearch: (s: Record<string, unknown>) => ({ kind: s["kind"] === "donate" ? ("donate" as const) : ("request" as const) }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Organ pledge or request — Livora" },
       { name: "description", content: "Pledge to donate an organ or submit an organ request for review." },
       { property: "og:title", content: "Organ pledge or request — Livora" },

@@ -1,96 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/StatusBadge";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/use-auth";
-import { inr } from "@/lib/constants";
-
-export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({
-    meta: [
-      { title: "Review queue — Livora admin" },
-      { name: "description", content: "Approve or reject organ and financial help submissions." },
-      { property: "og:title", content: "Review queue — Livora admin" },
-      { property: "og:description", content: "Moderation for Livora." },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
-  component: Admin,
-});
-
-type Status = "approved" | "rejected" | "fulfilled";
-
-function Admin() {
-  const { isAdmin } = useAuth();
-  const qc = useQueryClient();
-  const { data } = useQuery({
-    queryKey: ["admin-queue"],
-    enabled: isAdmin,
-    queryFn: async () => {
-      const [o, f] = await Promise.all([
-        supabase.from("organ_listings").select("*").order("created_at", { ascending: false }),
-        supabase.from("financial_requests").select("*").order("created_at", { ascending: false }),
-      ]);
-      return { organs: o.data ?? [], financial: f.data ?? [] };
-    },
-  });
-
-  async function setStatus(table: "organ_listings" | "financial_requests", id: string, status: Status) {
-    const { error } = await supabase.from(table).update({ status }).eq("id", id);
-    if (error) { toast.error(error.message); return; }
-    toast.success(`Marked ${status}`);
-    qc.invalidateQueries({ queryKey: ["admin-queue"] });
-  }
-
-  if (!isAdmin) return <p className="mx-auto max-w-6xl px-4 py-14 text-muted-foreground">You don't have access to this page.</p>;
-
-  const Actions = ({ table, id, status }: { table: "organ_listings" | "financial_requests"; id: string; status: string }) => (
-    <div className="flex flex-wrap items-center gap-2">
-      <StatusBadge value={status} />
-      {status !== "approved" && <Button size="sm" onClick={() => setStatus(table, id, "approved")}>Approve</Button>}
-      {status !== "rejected" && <Button size="sm" variant="outline" onClick={() => setStatus(table, id, "rejected")}>Reject</Button>}
-      {status === "approved" && <Button size="sm" variant="ghost" onClick={() => setStatus(table, id, "fulfilled")}>Mark fulfilled</Button>}
-    </div>
-  );
-
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-14">
-      <p className="eyebrow">Admin</p>
-      <h1 className="mt-2 text-3xl font-bold">Review queue</h1>
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold">Organ listings</h2>
-        <div className="mt-3 divide-y rounded-2xl border bg-card">
-          {data?.organs.length === 0 && <p className="p-6 text-sm text-muted-foreground">Nothing to review.</p>}
-          {data?.organs.map((o) => (
-            <div key={o.id} className="flex flex-wrap items-start justify-between gap-4 p-4">
-              <div className="max-w-xl">
-                <p className="font-medium">{o.kind === "donate" ? "Pledge" : "Request"} · {o.organ} · {o.blood_group} · <span className="capitalize">{o.urgency}</span></p>
-                <p className="text-xs text-muted-foreground">{o.city}{o.hospital ? ` · ${o.hospital}` : ""}</p>
-                {o.details && <p className="mt-1 text-sm text-muted-foreground">{o.details}</p>}
-              </div>
-              <Actions table="organ_listings" id={o.id} status={o.status} />
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold">Financial help requests</h2>
-        <div className="mt-3 divide-y rounded-2xl border bg-card">
-          {data?.financial.length === 0 && <p className="p-6 text-sm text-muted-foreground">Nothing to review.</p>}
-          {data?.financial.map((f) => (
-            <div key={f.id} className="flex flex-wrap items-start justify-between gap-4 p-4">
-              <div className="max-w-xl">
-                <p className="font-medium">{f.title} · {inr(Number(f.amount_needed))}</p>
-                <p className="text-xs text-muted-foreground">{f.patient_name} · {f.category} · {f.hospital} · {f.city}</p>
-                <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{f.story}</p>
-              </div>
-              <Actions table="financial_requests" id={f.id} status={f.status} />
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
+import {createFileRoute} from '@tanstack/react-router';
+import {useQuery,useQueryClient} from '@tanstack/react-query';
+import {useState} from 'react';
+import {toast} from 'sonner';
+import {Button} from '@/components/ui/button';
+import {Textarea} from '@/components/ui/textarea';
+import {StatusBadge} from '@/components/StatusBadge';
+import {supabase} from '@/integrations/supabase/client';
+import {useAuth} from '@/hooks/use-auth';
+import {pageMeta} from '@/lib/info-pages';
+import {validateReview} from '@/lib/trust';
+export const Route=createFileRoute('/_authenticated/admin')({head:()=>pageMeta('Administrator review','Private submission review, supporting documents and reported requests.'),component:Admin});
+function Admin(){const {isAdmin,loading}=useAuth();const qc=useQueryClient();const {data,error}=useQuery({queryKey:['admin-queue'],enabled:isAdmin,queryFn:async()=>{const [o,f,d,r]=await Promise.all([supabase.from('organ_listings').select('*').order('created_at',{ascending:false}),supabase.from('financial_requests').select('*').order('created_at',{ascending:false}),supabase.from('request_documents').select('*'),supabase.from('request_reports').select('*').order('created_at',{ascending:false})]);for(const result of [o,f,d,r])if(result.error)throw result.error;return {organs:o.data||[],financial:f.data||[],documents:d.data||[],reports:r.data||[]};}});async function openDocument(path:string){const {data,error}=await supabase.storage.from('request-documents').createSignedUrl(path,60);if(error){toast.error(error.message);return;}window.open(data.signedUrl,'_blank','noopener,noreferrer');}if(loading)return <p className="p-8">Checking access…</p>;if(!isAdmin)return <p className="p-8">Administrator access is required. Your account cannot open this review queue.</p>;return <div className="mx-auto max-w-6xl px-4 py-10"><p className="eyebrow">Administrator</p><h1 className="mt-2 text-3xl font-bold">Review queue</h1>{error&&<p role="alert">Unable to load requests: {error.message}</p>}{(['organ','financial'] as const).map(type=><section key={type} className="mt-8"><h2 className="text-xl font-semibold">{type==='organ'?'Organ pledges & awareness requests':'Financial requests'}</h2><div className="mt-4 divide-y">{(type==='organ'?data?.organs:data?.financial)?.map(row=><div key={row.id} className="py-6"><dl className="grid gap-2 text-sm sm:grid-cols-2">{Object.entries(row).filter(([key])=>!['id','user_id'].includes(key)).map(([key,value])=><div key={key} className="min-w-0"><dt className="font-semibold capitalize">{key.replaceAll('_',' ')}</dt><dd className="whitespace-pre-wrap break-words text-muted-foreground">{String(value ?? 'Not provided')}</dd></div>)}</dl><div className="mt-3 flex flex-wrap gap-2">{data?.documents.filter(d=>d.request_id===row.id&&d.request_type===type).map(d=><Button key={d.id} variant="outline" onClick={()=>openDocument(d.path)}>Open document: {d.name}</Button>)}</div>{!data?.documents.some(d=>d.request_id===row.id)&&<p className="mt-2 text-sm text-muted-foreground">No supporting documents uploaded.</p>}<ReviewActions id={row.id} type={type} status={row.status}/></div>)}</div>{data&&(type==='organ'?data.organs:data.financial).length===0&&<p className="py-6 text-muted-foreground">No submissions to review.</p>}</section>)}<section className="mt-10 border-t pt-6"><h2 className="text-xl font-semibold">Reported requests</h2>{data?.reports.length===0&&<p className="mt-3 text-muted-foreground">No reports.</p>}{data?.reports.map(r=><div key={r.id} className="mt-4 border-b pb-4"><p className="font-semibold">{r.reason}</p><p className="text-sm">{r.details}</p><p className="text-xs text-muted-foreground">{r.request_type} · {r.request_id}</p><Button className="mt-2" variant="outline" disabled={r.resolved} onClick={async()=>{const {error}=await supabase.from('request_reports').update({resolved:true}).eq('id',r.id);if(error)toast.error(error.message);else qc.invalidateQueries({queryKey:['admin-queue']});}}>{r.resolved?'Resolved':'Mark resolved'}</Button></div>)}</section></div>}
+function ReviewActions({id,type,status}:{id:string;type:'organ'|'financial';status:string}){const [reason,setReason]=useState('');const [busy,setBusy]=useState(false);const qc=useQueryClient();async function review(action:string){if(!validateReview(action,reason)){toast.error('Enter a reason for rejection or the information needed.');return;}setBusy(true);const {error}=await supabase.rpc('review_request',{_id:id,_type:type,_action:action,_reason:reason});setBusy(false);if(error){toast.error(error.message);return;}toast.success('Review saved and requester notified');setReason('');qc.invalidateQueries();}return <div className="mt-4 space-y-3"><StatusBadge value={status}/><label className="block text-sm">Review reason / information needed<Textarea value={reason} onChange={e=>setReason(e.target.value)} maxLength={2000}/></label><div className="flex flex-wrap gap-2"><Button disabled={busy||status==='approved'} onClick={()=>review('approved')}>Approve</Button><Button variant="outline" disabled={busy} onClick={()=>review('rejected')}>Reject</Button><Button variant="secondary" disabled={busy} onClick={()=>review('more_info')}>Request more info</Button>{status==='approved'&&<Button variant="ghost" disabled={busy} onClick={()=>review('fulfilled')}>Mark fulfilled</Button>}</div></div>}

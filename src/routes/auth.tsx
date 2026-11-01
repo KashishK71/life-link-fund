@@ -13,6 +13,8 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Sign in — Livora" },
       { name: "description", content: "Sign in or create your Livora account to donate, request organs or ask for help." },
       { property: "og:title", content: "Sign in — Livora" },

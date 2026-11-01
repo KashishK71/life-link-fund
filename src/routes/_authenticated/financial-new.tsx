@@ -15,6 +15,8 @@ import { AID_CATEGORIES } from "@/lib/constants";
 export const Route = createFileRoute("/_authenticated/financial-new")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Request financial help — Livora" },
       { name: "description", content: "Ask for financial support for medical treatment. Reviewed before publishing." },
       { property: "og:title", content: "Request financial help — Livora" },

@@ -1,0 +1,4 @@
+import {createFileRoute, Link} from "@tanstack/react-router";
+import {InfoPage,pageMeta} from "@/lib/info-pages";
+export const Route=createFileRoute("/about")({head:()=>pageMeta('About Livora','Livora supports organ awareness, donation pledges and medical financial-help requests.'),component:Page});
+function Page(){return <InfoPage title='About Livora'><p>Livora is an awareness, pledge and support platform for patients, caregivers, donors and supporters. It does not arrange organ transfers or determine compatibility.</p><p>Submissions are reviewed by an administrator before appearing publicly. Licensed hospitals handle matching and medical decisions.</p><p className="text-muted-foreground">Owner confirmation needed: organisation identity, reviewer qualifications and confirmed hospital partnerships.</p></InfoPage>;}
