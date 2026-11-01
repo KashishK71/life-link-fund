@@ -1,0 +1,4 @@
+import {createFileRoute, Link} from "@tanstack/react-router";
+import {InfoPage,pageMeta} from "@/lib/info-pages";
+export const Route=createFileRoute("/terms")({head:()=>pageMeta('Terms of use','Livora platform rules and draft terms for owner review.'),component:Page});
+function Page(){return <InfoPage title='Terms of use'><p className="text-muted-foreground">Draft terms — owner and legal review required.</p><p>Livora supports awareness and pledges. It does not arrange or approve transplants, determine medical compatibility or provide medical advice. Buying or selling organs is not allowed.</p><p>Submit accurate information and avoid publishing private contact or sensitive medical details. Administrative approval is permission to display a request, not a medical guarantee.</p><p>Contributions are not enabled. Owner confirmation needed: eligibility, fees, payment procedures, refunds, over-funding and dispute resolution.</p></InfoPage>;}
