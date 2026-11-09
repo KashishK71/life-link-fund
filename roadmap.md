@@ -6,4 +6,5 @@
 - [ ] Public browse filters and reassuring empty states.
 - [ ] English/Hindi navigation, homepage, authentication and forms.
 - [ ] In-app notifications; email delivery requires a verified owner domain.
+- [ ] Light/dark theme with a remembered setting.
 - [ ] Mobile and end-to-end checks; do not publish before owner review.
