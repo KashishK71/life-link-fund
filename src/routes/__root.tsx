@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageProvider } from "@/lib/language";
+import { ThemeProvider } from "@/lib/theme";
 import { SiteHeader, SiteFooter } from "@/components/SiteHeader";
 
 function NotFoundComponent() {
@@ -130,11 +131,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider><SiteHeader />
+      <LanguageProvider><ThemeProvider><SiteHeader />
       <main className="min-h-[60vh]">
         <Outlet />
       </main>
-      <SiteFooter /></LanguageProvider>
+      <SiteFooter /></ThemeProvider></LanguageProvider>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );

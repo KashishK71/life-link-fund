@@ -1,14 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { HeartPulse } from "lucide-react";
+import { HeartPulse, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
 import { useLanguage } from "@/lib/language";
+import { useTheme } from "@/lib/theme";
 
 export function SiteHeader() {
   const { t, language, setLanguage } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -42,6 +44,9 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <select aria-label="Language" value={language} onChange={e=>setLanguage(e.target.value)} className="field max-w-24"><option value="en">English</option><option value="hi">हिन्दी</option></select>
+          <Button variant="ghost" size="icon" className="h-11 w-11" onClick={toggleTheme} aria-label={theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")} title={theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")}>
+            {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          </Button>
           {user ? (
             <Button variant="outline" size="sm" onClick={signOut}>{t("Sign out")}</Button>
           ) : (
