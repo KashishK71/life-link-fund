@@ -267,6 +267,36 @@ export type Database = {
         }
         Relationships: []
       }
+      request_admin_flags: {
+        Row: {
+          admin_id: string
+          created_at: string
+          flag_type: string
+          id: string
+          note: string
+          request_id: string
+          request_type: string
+        }
+        Insert: {
+          admin_id?: string
+          created_at?: string
+          flag_type?: string
+          id?: string
+          note?: string
+          request_id: string
+          request_type: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          flag_type?: string
+          id?: string
+          note?: string
+          request_id?: string
+          request_type?: string
+        }
+        Relationships: []
+      }
       request_documents: {
         Row: {
           created_at: string
@@ -291,6 +321,33 @@ export type Database = {
           id?: string
           name?: string
           path?: string
+          request_id?: string
+          request_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      request_follows: {
+        Row: {
+          created_at: string
+          id: string
+          notify_on_updates: boolean
+          request_id: string
+          request_type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notify_on_updates?: boolean
+          request_id: string
+          request_type: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notify_on_updates?: boolean
           request_id?: string
           request_type?: string
           user_id?: string
