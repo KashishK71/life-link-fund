@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as EmergencyResourcesRouteImport } from './routes/emergency-resources'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FinancialHelpRouteImport } from './routes/financial-help'
 import { Route as OrgansRouteImport } from './routes/organs'
@@ -49,6 +50,11 @@ const AuthRoute = AuthRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmergencyResourcesRoute = EmergencyResourcesRouteImport.update({
+  id: '/emergency-resources',
+  path: '/emergency-resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/emergency-resources': typeof EmergencyResourcesRoute
   '/faq': typeof FaqRoute
   '/financial-help': typeof FinancialHelpRoute
   '/organs': typeof OrgansRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/emergency-resources': typeof EmergencyResourcesRoute
   '/faq': typeof FaqRoute
   '/financial-help': typeof FinancialHelpRoute
   '/organs': typeof OrgansRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/emergency-resources': typeof EmergencyResourcesRoute
   '/faq': typeof FaqRoute
   '/financial-help': typeof FinancialHelpRoute
   '/organs': typeof OrgansRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/emergency-resources'
     | '/faq'
     | '/financial-help'
     | '/organs'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/emergency-resources'
     | '/faq'
     | '/financial-help'
     | '/organs'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/emergency-resources'
     | '/faq'
     | '/financial-help'
     | '/organs'
@@ -233,6 +245,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  EmergencyResourcesRoute: typeof EmergencyResourcesRoute
   FaqRoute: typeof FaqRoute
   FinancialHelpRoute: typeof FinancialHelpRoute
   OrgansRoute: typeof OrgansRoute
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/emergency-resources': {
+      id: '/emergency-resources'
+      path: '/emergency-resources'
+      fullPath: '/emergency-resources'
+      preLoaderRoute: typeof EmergencyResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  EmergencyResourcesRoute: EmergencyResourcesRoute,
   FaqRoute: FaqRoute,
   FinancialHelpRoute: FinancialHelpRoute,
   OrgansRoute: OrgansRoute,
